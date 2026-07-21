@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pixel Arcade Dash</title>
+    <script async src="https://googlesyndication.com"></script>
+    <style>
+        body { margin: 0; background: #111; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif; }
+        canvas { background: #222; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+    </style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let score = 0;
+let gameOver = false;
+
+const player = {
+    x: 50,
+    y: canvas.height - 110,
+    size: 30,
+    velocityY: 0,
+    gravity: 0.6,
+    jumpForce: -12,
+    isGrounded: false
+};
+
+const obstacle = {
+    x: canvas.width + 50,
+    y: canvas.height - 80,
+    width: 30,
+    height: 50,
+    speed: 5
+};
+
+const groundY = canvas.height - 30;
+
+window.addEventListener("pointerdown", () => {
+    if (player.isGrounded && !gameOver) {
+        player.velocityY = player.jumpForce;
+        player.isGrounded = false;
+    }
+    if (gameOver) {
+        resetGame();
+    }
+});
+
+function resetGame() {
+    score = 0;
+    gameOver = false;
+    obstacle.x = canvas.width + 50;
+    player.y = groundY - player.size;
+    player.velocityY = 0;
+    loop();
+}
+
+function loop() {
+    if (gameOver) return;
+
+    player.velocityY += player.gravity;
+    player.y += player.velocityY;
+
+    if (player.y >= groundY - player.size) {
+        player.y = groundY - player.size;
+        player.velocityY = 0;
+        player.isGrounded = true;
+    }
+
+    obstacle.x -= obstacle.speed;
+
+    if (obstacle.x < -obstacle.width) {
+        obstacle.x = canvas.width + Math.random() * 100;
+        score++;
+        obstacle.speed += 0.2; 
+    }
+
+    if (
+        player.x < obstacle.x + obstacle.width &&
+        player.x + player.size > obstacle.x &&
+        player.y < obstacle.y + obstacle.height &&
+        player.y + player.size > obstacle.y
+    ) {
+        gameOver = true;
+    }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#444";
+    ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
+
+    ctx.fillStyle = "#00ffcc";
+    ctx.fillRect(player.x, player.y, player.size, player.size);
+
+    ctx.fillStyle = "#ff3366";
+    ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 24px sans-serif";
+    ctx.fillText("Score: " + score, 20, 40);
+
+    if (gameOver) {
+    (adsbygoogle = window.adsbygoogle || []).push({ enable_page_level_ads: true });
+        ctx.fillStyle = "rgba(0,0,0,0.75)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 32px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Game Over", canvas.width / 2, canvas.height / 2 - 20);
+        
+        ctx.font = "18px sans-serif";
+        ctx.fillText("Tap screen to restart", canvas.width / 2, canvas.height / 2 + 20);
+        ctx.textAlign = "left";
+    }
+
+    requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+</body>
+  </html>
+
